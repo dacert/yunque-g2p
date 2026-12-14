@@ -2,7 +2,7 @@
 
     from yunque_g2p import G2P
 
-    g2p = G2P.from_pretrained("<repo de Hugging Face>")
+    g2p = G2P.from_pretrained("dacert/yunque-g2p")
     g2p.phonemize("¿Dónde está la estación?", dialect="es-ES")            # notación Kokoro
     g2p.phonemize("Where is the station?", dialect="en-US", fmt="ipa")    # IPA canónico
 """

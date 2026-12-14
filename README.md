@@ -14,7 +14,7 @@ espeak-ng.
 ## Instalación
 
 ```bash
-pip install yunque-g2p
+pip install git+https://github.com/dacert/yunque-g2p
 ```
 
 ## Uso
@@ -22,7 +22,7 @@ pip install yunque-g2p
 ```python
 from yunque_g2p import G2P
 
-g2p = G2P.from_pretrained("<repo de Hugging Face>")   # o G2P.load("carpeta/del/modelo")
+g2p = G2P.from_pretrained("dacert/yunque-g2p")   # o G2P.load("carpeta/del/modelo")
 
 g2p.phonemize("¿Dónde está la estación?", dialect="es-ES")
 g2p.phonemize("I read the book yesterday.", dialect="en-US", fmt="ipa")
@@ -55,7 +55,7 @@ import soundfile as sf
 from kokoro import KPipeline
 from yunque_g2p import G2P
 
-g2p = G2P.from_pretrained("<repo de Hugging Face>")
+g2p = G2P.from_pretrained("dacert/yunque-g2p")
 pipeline = KPipeline(lang_code="e")   # "e" español, "a" inglés americano
 
 phonemes = g2p.phonemize("Hoy hace un día estupendo para pasear.", dialect="es-ES")
