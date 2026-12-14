@@ -1,4 +1,4 @@
-# Palabras gramaticales átonas del español (lista propia).
+# Unstressed Spanish function words (our own list).
 el
 la
 lo

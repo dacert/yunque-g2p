@@ -1,4 +1,7 @@
-"""Inferencia del modelo yunque con ONNX Runtime: palabra → IPA canónico o notación Kokoro."""
+# Copyright 2026 dacert
+# SPDX-License-Identifier: Apache-2.0
+
+"""yunque model inference with ONNX Runtime: word → canonical IPA or Kokoro notation."""
 
 from __future__ import annotations
 
@@ -13,7 +16,7 @@ SPECIAL = ("<pad>", "<bos>", "<eos>", "<unk>")
 
 
 class Model:
-    """Modelo palabra a palabra. Cárgalo con `Model.load(carpeta)` o `Model.from_pretrained(repo)`."""
+    """Word-level model. Load it with `Model.load(folder)` or `Model.from_pretrained(repo)`."""
 
     def __init__(self, folder: str | Path, threads: int | None = None) -> None:
         folder = Path(folder)
@@ -55,7 +58,7 @@ class Model:
     def from_pretrained(
         cls, repo_id: str, revision: str | None = None, threads: int | None = None
     ) -> Model:
-        """Descarga el modelo de Hugging Face (o usa la caché) y lo carga."""
+        """Downloads the model from Hugging Face (or uses the cache) and loads it."""
         from huggingface_hub import hf_hub_download
 
         paths = [hf_hub_download(repo_id, f, revision=revision) for f in FILES]
@@ -69,16 +72,16 @@ class Model:
 
     def _check(self, dialect: str, fmt: str) -> None:
         if dialect not in self.dialects:
-            raise ValueError(f"dialecto no soportado: {dialect!r} (hay {self.dialects})")
+            raise ValueError(f"unsupported dialect: {dialect!r} (available: {self.dialects})")
         if fmt not in self.formats:
-            raise ValueError(f"formato no soportado: {fmt!r} (hay {self.formats})")
+            raise ValueError(f"unsupported format: {fmt!r} (available: {self.formats})")
 
     def words(self, words: list[str], dialect: str, fmt: str = "kokoro") -> list[str]:
-        """Pronunciación de cada palabra (en minúsculas), por lotes."""
+        """Pronunciation of each word (lowercased), in one batch."""
         self._check(dialect, fmt)
         if not words:
             return []
-        # Las palabras más largas que el modelo se recortan (etiquetas y <eos> ocupan 3 posiciones).
+        # Words longer than the model allows are truncated (tags and <eos> take 3 positions).
         seqs = [self._encode(w.lower()[: self.max_src - 3], dialect, fmt) for w in words]
         src = np.zeros((len(seqs), max(len(s) for s in seqs)), dtype=np.int64)
         for i, s in enumerate(seqs):
@@ -108,7 +111,7 @@ class Model:
             )
             logits = np.where(allowed, logits, -np.inf)
             if step == 0:
-                logits[:, self._eos] = -np.inf  # al menos un símbolo
+                logits[:, self._eos] = -np.inf  # at least one symbol
             nxt = logits.argmax(-1)
             for i in np.flatnonzero(~done):
                 out[i].append(int(nxt[i]))

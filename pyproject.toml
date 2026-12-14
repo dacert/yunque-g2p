@@ -1,7 +1,7 @@
 [project]
 name = "yunque-g2p"
 version = "0.1.0"
-description = "Grafema a fonema para español e inglés, con salida IPA o en la notación de Kokoro-82M"
+description = "Grapheme-to-phoneme for Spanish and English, with IPA or Kokoro-82M notation output"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "licenses/*"]
@@ -31,5 +31,5 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-# Las listas de palabras se escriben como "a b c".split(), más legible que listas literales.
+# Word lists are written as "a b c".split(), more readable than list literals.
 ignore = ["SIM905"]

@@ -1,54 +1,55 @@
 # yunque-g2p
 
-Grafema a fonema (G2P) para **español** (`es-ES`, `es-419`) e **inglés** (`en-US`), con licencia
-Apache-2.0 y dos salidas producidas por el mismo modelo:
+Grapheme-to-phoneme (G2P) conversion for **Spanish** (`es-ES`, `es-419`) and **English**
+(`en-US`), under the Apache-2.0 license, with two outputs produced by the same model:
 
-- **`ipa`**: IPA canónico, silabeado y con acentos (`ˈ` primario, `ˌ` secundario), útil para
-  cualquier sistema de voz o herramienta lingüística;
-- **`kokoro`**: la notación de fonemas de [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M),
-  lista para pasarla al sintetizador.
+- **`ipa`**: canonical IPA, syllabified and with stress marks (`ˈ` primary, `ˌ` secondary), for
+  any speech system or linguistic tool;
+- **`kokoro`**: the phoneme notation of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M),
+  ready to feed to the synthesiser.
 
-El modelo (unos 17 M de parámetros) se ejecuta en CPU con ONNX Runtime; no hace falta PyTorch ni
-espeak-ng.
+The model (about 17 M parameters) runs on CPU with ONNX Runtime; neither PyTorch nor espeak-ng is
+needed. The weights are on Hugging Face:
+[dacert/yunque-g2p](https://huggingface.co/dacert/yunque-g2p).
 
-## Instalación
+## Installation
 
 ```bash
 pip install git+https://github.com/dacert/yunque-g2p
 ```
 
-## Uso
+## Usage
 
 ```python
 from yunque_g2p import G2P
 
-g2p = G2P.from_pretrained("dacert/yunque-g2p")   # o G2P.load("carpeta/del/modelo")
+g2p = G2P.from_pretrained("dacert/yunque-g2p")   # or G2P.load("path/to/model")
 
 g2p.phonemize("¿Dónde está la estación?", dialect="es-ES")
 g2p.phonemize("I read the book yesterday.", dialect="en-US", fmt="ipa")
 
-# Palabras sueltas, sin ensamblado de frase:
+# Isolated words, without sentence assembly:
 g2p.words(["casa", "carro"], dialect="es-419", fmt="ipa")
 ```
 
-`phonemize` pasa cada palabra por el modelo (todas las de la frase en un solo lote) y después
-aplica el **ensamblado de frase**, unas reglas fijas para lo que depende de las palabras vecinas:
+`phonemize` runs every word through the model (all the words of the sentence in one batch) and
+then applies **sentence assembly**, a set of fixed rules for what depends on neighbouring words:
 
-- en español, los sonidos que cambian entre palabras (*de la baja* → `ðe la βˈaxa`, *con
-  bastante* → `kom …`) y el acento de las palabras gramaticales;
-- en inglés, las palabras gramaticales átonas, *the* ante vocal o consonante y algunos
-  heterónimos según el contexto (*to read* / *have read*, *a record* / *to record*);
-- en los dos idiomas, una pequeña lista de excepciones.
+- in Spanish, sounds that change across word boundaries (*de la baja* → `ðe la βˈaxa`, *con
+  bastante* → `kom …`) and the stress of function words;
+- in English, unstressed function words, *the* before a vowel or a consonant, and some
+  heteronyms resolved from context (*to read* / *have read*, *a record* / *to record*);
+- in both languages, a short list of exceptions.
 
-En la salida `ipa` solo se aplican las excepciones y los heterónimos: el IPA canónico es la forma
-de cita de cada palabra, sin los alófonos ni las formas átonas de la frase.
+For the `ipa` output only the exceptions and the heteronyms are applied: canonical IPA is the
+citation form of each word, without the allophones or the unstressed forms of connected speech.
 
-**El texto tiene que venir normalizado**: números, fechas, abreviaturas y símbolos escritos con
-letras (*veintiuno*, *doctor*, *por ciento*). El paquete no lo hace.
+**The text must be normalised**: numbers, dates, abbreviations and symbols written out in words
+(*veintiuno*, *doctor*, *per cent*). The package does not do it.
 
-## Ejemplo con Kokoro
+## Example with Kokoro
 
-[Kokoro](https://github.com/hexgrad/kokoro) acepta fonemas directamente, sin pasar por su G2P:
+[Kokoro](https://github.com/hexgrad/kokoro) accepts phonemes directly, bypassing its own G2P:
 
 ```python
 import soundfile as sf
@@ -56,36 +57,35 @@ from kokoro import KPipeline
 from yunque_g2p import G2P
 
 g2p = G2P.from_pretrained("dacert/yunque-g2p")
-pipeline = KPipeline(lang_code="e")   # "e" español, "a" inglés americano
+pipeline = KPipeline(lang_code="e")   # "e" Spanish, "a" American English
 
 phonemes = g2p.phonemize("Hoy hace un día estupendo para pasear.", dialect="es-ES")
 for result in pipeline.generate_from_tokens(phonemes, voice="ef_dora"):
-    sf.write("salida.wav", result.audio.numpy(), 24000)
+    sf.write("output.wav", result.audio.numpy(), 24000)
 ```
 
-El paquete `kokoro` no forma parte de las dependencias de yunque-g2p y se instala aparte
-(`pip install kokoro soundfile`). Ten en cuenta que `kokoro` depende de `misaki`, que a su vez
-instala herramientas con licencia GPL (phonemizer, espeak-ng) aunque aquí no se usen para
-fonemizar. yunque-g2p no depende de nada GPL.
+The `kokoro` package is not a dependency of yunque-g2p and must be installed separately
+(`pip install kokoro soundfile`). Note that `kokoro` depends on `misaki`, which in turn installs
+GPL-licensed tools (phonemizer, espeak-ng) even though they are not used for phonemisation here.
+yunque-g2p itself does not depend on anything GPL.
 
-## Calidad
+## Quality
 
-Medido en particiones de prueba con palabras que el modelo no vio al entrenar:
+Measured on test splits with words the model did not see during training:
 
-| | Español (es-ES, es-419) | Inglés (en-US) |
+| | Spanish (es-ES, es-419) | English (en-US) |
 | --- | --- | --- |
-| Palabras con error (WER), notación Kokoro | 0,1 % | 25,4 % |
-| WER mirando solo los sonidos y el acento primario | 0,1 % | 23,1 % |
-| Fonemas con error, sin contar el acento | < 0,1 % | 5,0 % |
+| Word error rate (WER), Kokoro notation | 0.1 % | 25.4 % |
+| WER on sounds and primary stress only | 0.1 % | 23.1 % |
+| Phoneme error rate, ignoring stress | < 0.1 % | 5.0 % |
 
-En una escucha a ciegas de 52 frases con Kokoro, comparadas con el G2P que usa Kokoro por
-defecto, ninguna sonó peor con yunque-g2p.
+In a blind listening test of 52 sentences synthesised with Kokoro, compared with Kokoro's default
+G2P, none sounded worse with yunque-g2p.
 
-**Limitaciones**: los nombres propios y las palabras extranjeras en inglés son la principal fuente
-de error; los heterónimos solo se resuelven en contextos sencillos; el modelo trabaja palabra a
-palabra.
+**Limitations**: proper nouns and foreign words are the main source of errors in English;
+heteronyms are only resolved in simple contexts; the model works word by word.
 
-## Licencia
+## License
 
-Apache-2.0 (código y modelo). El modelo se entrenó con datos derivados del CMU Pronouncing
-Dictionary (BSD-2-Clause), entre otros: consulta [NOTICE](NOTICE) y `licenses/`.
+Apache-2.0 (code and model). The model was trained on data derived from, among others, the CMU
+Pronouncing Dictionary (BSD-2-Clause): see [NOTICE](NOTICE) and `licenses/`.

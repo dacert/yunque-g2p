@@ -1,15 +1,18 @@
-"""Ensamblado de frase: une las pronunciaciones de cada palabra en una frase.
+# Copyright 2026 dacert
+# SPDX-License-Identifier: Apache-2.0
 
-El modelo trabaja palabra a palabra; aquí se aplican, con reglas fijas, los efectos que dependen de
-las palabras vecinas. En notación Kokoro:
+"""Sentence assembly: joins the pronunciation of each word into a sentence.
 
-- español: alófonos y asimilación de la nasal **entre palabras** (las mismas reglas que el conversor
-  aplica dentro de cada palabra, ver yunque/kokoro/es.py);
-- inglés: palabras gramaticales átonas y sus formas débiles. La tabla de formas débiles es propia,
-  con las formas estándar de la fonética inglesa (no se copia de ningún diccionario).
+The model works word by word; this module applies, with fixed rules, the effects that depend on
+the neighbouring words. In Kokoro notation:
 
-En IPA canónico (transcripción amplia, en forma de cita) solo se aplican las excepciones y los
-heterónimos: los alófonos y las formas átonas son detalle de la realización, no del IPA canónico.
+- Spanish: allophones and nasal assimilation **across word boundaries** (the same rules the
+  training data applies inside each word);
+- English: unstressed function words, the two forms of "the", and heteronyms chosen by context.
+  The weak-form table is our own, with the standard forms of English phonetics.
+
+In canonical IPA (broad transcription, citation form) only the exceptions and the heteronyms are
+applied: allophones and unstressed forms belong to the realisation, not to canonical IPA.
 """
 
 from __future__ import annotations
@@ -20,33 +23,33 @@ from pathlib import Path
 
 DATA = Path(__file__).with_name("data")
 
-# Palabras (letras, incluidas las acentuadas, y apóstrofos internos) y puntuación que Kokoro conoce.
+# Words (letters, accented ones included, and inner apostrophes) and the punctuation Kokoro knows.
 TOKEN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*|[.,;:!?…—\"()“”]")
 PUNCT = frozenset(".,;:!?…—\"()“”")
 STRESS = "ˈˌ"
 
-# --- Español ----------------------------------------------------------------------------------
-ES_CROSS_APPROX = True  # b d ɡ iniciales → β ð ɣ tras palabra que no acaba en nasal ni pausa
-ES_CROSS_NASAL = True  # n final → m ante p b m, → ŋ ante ɡ
+# --- Spanish ----------------------------------------------------------------------------------
+ES_CROSS_APPROX = True  # initial b d ɡ → β ð ɣ after a word not ending in a nasal or pause
+ES_CROSS_NASAL = True  # final n → m before p b m, → ŋ before ɡ
 ES_APPROX = {"b": "β", "d": "ð", "ɡ": "ɣ"}
 ES_NASALS = frozenset("mnɲŋ")
-# Palabras gramaticales (la misma lista que las reglas, yunque/rules/es.py): las de una sílaba van
-# sin acento; las de varias, con acento secundario en su sílaba tónica (como espeak-ng). Kokoro
-# decide las pausas mirando los acentos: un primario en «mientras» o ninguno en «hacia» las desplaza.
+# Function words (data/es_atonic.txt): one-syllable ones are unstressed; longer ones get a
+# secondary stress on their stressed syllable. Kokoro places pauses by looking at stress marks: a
+# primary stress on "mientras", or none on "hacia", moves them.
 ES_FUNC_STRESS = True
 ES_FUNC_POLY_SECONDARY = True
-ES_FUNC_SKIP = frozenset({"un", "una", "unos", "unas"})  # artículos indefinidos: se dejan como estén
+ES_FUNC_SKIP = frozenset({"un", "una", "unos", "unas"})  # indefinite articles: left as they are
 ES_NUCLEI = frozenset("aeiouɛIAWOYQ")
 
-# --- Inglés -----------------------------------------------------------------------------------
-EN_DESTRESS = True  # las palabras gramaticales pierden el acento
-EN_WEAK_FORMS = False  # y toman su forma débil (desactivado: la paridad baja 7,6 puntos; misaki,
-                       # y por tanto Kokoro, mantiene la vocal plena en las átonas)
-EN_PRONOUN_SECONDARY = True  # los pronombres personales conservan un acento secundario
-EN_THE_RULE = True  # «the»: ðə ante consonante, ði ante vocal
+# --- English -----------------------------------------------------------------------------------
+EN_DESTRESS = True  # function words lose their stress
+EN_WEAK_FORMS = False  # and take their weak form (off: Kokoro was trained with full vowels in
+                       # unstressed function words, so weak forms sound worse)
+EN_PRONOUN_SECONDARY = True  # personal pronouns keep a secondary stress
+EN_THE_RULE = True  # "the": ðə before a consonant, ði before a vowel
 EN_VOWELS = frozenset("AIWYOæɑɔəɛɜɪʊʌiuᵻᵊa")
 
-# Formas débiles estándar (notación de misaki). «the» se resuelve aparte (ðə / ði).
+# Standard weak forms (Kokoro notation). "the" is handled separately (ðə / ði).
 EN_WEAK = {
     "a": "ə", "an": "ən", "and": "ənd", "of": "əv", "to": "tə", "for": "fəɹ", "or": "əɹ",
     "but": "bət", "at": "ət", "from": "fɹəm", "as": "əz", "than": "ðən", "that": "ðət",
@@ -54,7 +57,7 @@ EN_WEAK = {
     "are": "əɹ", "do": "də", "does": "dəz", "must": "məst", "shall": "ʃəl", "them": "ðəm",
     "her": "həɹ", "his": "ɪz", "him": "ɪm", "us": "əs", "some": "səm", "your": "jəɹ",
 }
-# Átonas sin forma débil propia: solo pierden el acento.
+# Unstressed words without a weak form of their own: they only lose their stress.
 EN_UNSTRESSED = frozenset(
     """
     the a an and of to for or but at from as than that can have has had was were are do does
@@ -65,8 +68,8 @@ EN_UNSTRESSED = frozenset(
 )
 EN_PRONOUNS = frozenset("i you he she we they me".split())
 
-# Excepciones propias (data/overrides.tsv): sustituyen a la salida del modelo. Cada entrada
-# tiene IPA canónico y notación Kokoro (un test comprueba que se corresponden).
+# Our own exceptions (data/overrides.tsv): they replace the model output. Each entry has both
+# canonical IPA and Kokoro notation.
 OVERRIDES = True
 OVERRIDES_TSV = DATA / "overrides.tsv"
 DEFAULT_DIALECT = {"es": "es-ES", "en": "en-US"}
@@ -74,7 +77,7 @@ DEFAULT_DIALECT = {"es": "es-ES", "en": "en-US"}
 
 @lru_cache(maxsize=1)
 def overrides() -> dict[tuple[str, str, str], tuple[str, str]]:
-    """{(lang, dialect o '*', palabra): (ipa, kokoro)}."""
+    """{(lang, dialect or '*', word): (ipa, kokoro)}."""
     out = {}
     for line in OVERRIDES_TSV.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith(("#", "lang\t")):
@@ -90,18 +93,18 @@ def override(lang: str, dialect: str, word: str) -> tuple[str, str] | None:
     return table.get((lang, dialect, w)) or table.get((lang, "*", w))
 
 
-# Heterónimos (data/en_heteronyms.tsv, generado de CMUdict, BSD-2-Clause):
-# se elige la forma por la palabra anterior. Si el contexto no decide, se deja la del modelo.
+# Heteronyms (data/en_heteronyms.tsv, derived from CMUdict, BSD-2-Clause): the form is chosen
+# from the previous word. When the context does not decide, the model output is kept.
 EN_HETERONYMS = True
 HETERONYMS_TSV = DATA / "en_heteronyms.tsv"
-# Tras estas palabras suele venir un verbo.
+# These words are usually followed by a verb.
 EN_VERB_BEFORE = frozenset(
     """
     to will would can could shall should may might must do does did don't doesn't didn't won't
     can't couldn't wouldn't shouldn't i you we they he she please let's also always never often
     """.split()
 )
-# Tras estas, un sustantivo (o un adjetivo, en «live»).
+# These, by a noun (or an adjective, for "live").
 EN_NOUN_BEFORE = frozenset(
     """
     the a an this that these those my your his her its our their every each no any some new old
@@ -109,14 +112,14 @@ EN_NOUN_BEFORE = frozenset(
     """.split()
 )
 EN_PERFECT = frozenset("have has had having".split())
-# Tras estas, adjetivo (pares verbo/adjetivo: «live», «close»).
+# These, by an adjective (verb/adjective pairs: "live", "close").
 EN_ADJ_BEFORE = frozenset("is are was were be been being am very so too quite more most".split())
 EN_PAST_MARKERS = frozenset("yesterday ago last earlier already once was were".split())
 
 
 @lru_cache(maxsize=1)
 def heteronyms(fmt: str = "kokoro") -> dict[str, tuple[str, str, str]]:
-    """{palabra: (tipo, forma a, forma b)} en el formato pedido."""
+    """{word: (kind, form a, form b)} in the requested format."""
     out = {}
     for line in HETERONYMS_TSV.read_text(encoding="utf-8").splitlines()[1:]:
         if not line:
@@ -138,10 +141,10 @@ def _en_heteronym(i: int, words: list[str], pron: str, fmt: str = "kokoro") -> s
         return pron
     kind, a, b = entry
     prev = words[i - 1].lower() if i else ""
-    if kind == "present/past":  # read: a = presente, b = pasado o participio
+    if kind == "present/past":  # read: a = present, b = past or participle
         if prev in EN_PERFECT:
             return b
-        if prev in EN_VERB_BEFORE - EN_PRONOUNS:  # to, will, can, do…: presente
+        if prev in EN_VERB_BEFORE - EN_PRONOUNS:  # to, will, can, do…: present
             return a
         if any(x.lower() in EN_PAST_MARKERS for x in words):
             return b
@@ -149,7 +152,7 @@ def _en_heteronym(i: int, words: list[str], pron: str, fmt: str = "kokoro") -> s
     if kind == "verb/adj" and prev in EN_ADJ_BEFORE:
         return b
     if prev in EN_VERB_BEFORE:
-        # a = sustantivo en los pares de acento; en los de sonido, a = verbo.
+        # a = noun in stress pairs; in sound pairs, a = verb.
         return b if kind == "noun/verb" else a
     if prev in EN_NOUN_BEFORE or (kind == "verb/metal" and prev == "of"):
         return a if kind == "noun/verb" else b
@@ -173,22 +176,23 @@ def _first_phone(p: str) -> tuple[int, str]:
 
 @lru_cache(maxsize=1)
 def es_atonic() -> frozenset[str]:
-    """Palabras gramaticales átonas del español (data/es_atonic.txt)."""
-    text = (DATA / "es_atonic.txt").read_text(encoding="utf-8")
-    return frozenset(w for w in text.split() if not w.startswith("#") and w.isalpha())
+    """Unstressed Spanish function words (data/es_atonic.txt)."""
+    lines = (DATA / "es_atonic.txt").read_text(encoding="utf-8").splitlines()
+    return frozenset(w.strip() for w in lines if w.strip() and not w.lstrip().startswith("#"))
 
 
 def _es_function_word(word: str, pron: str) -> str:
-    """Acento de una palabra gramatical española (ver ES_FUNC_STRESS)."""
+    """Stress of a Spanish function word (see ES_FUNC_STRESS)."""
     atonic = es_atonic()
     w = word.lower()
     if not ES_FUNC_STRESS or w not in atonic or w in ES_FUNC_SKIP:
         return pron
-    bare = pron.replace("ˈ", "").replace("ˌ", "").replace("ɛ", "e")  # la ɛ solo va en tónica
+    bare = pron.replace("ˈ", "").replace("ˌ", "").replace("ɛ", "e")  # ɛ only appears in stressed syllables
     nuclei = [k for k, ch in enumerate(bare) if ch in ES_NUCLEI]
     if len(nuclei) < 2 or not ES_FUNC_POLY_SECONDARY:
         return bare
-    # Sílaba tónica según la ortografía: tilde, o llana si acaba en vocal, n o s; si no, aguda.
+    # Stressed syllable from the spelling: written accent; else penultimate if the word ends in a
+    # vowel, n or s; else last.
     accented = any(ch in "áéíóú" for ch in w)
     llana = not accented and w[-1] in "aeiouns"
     k = nuclei[-2] if llana else nuclei[-1]
@@ -196,7 +200,7 @@ def _es_function_word(word: str, pron: str) -> str:
 
 
 def _es_pair(prev: str, cur: str) -> tuple[str, str]:
-    """Reglas entre dos palabras seguidas, sin pausa entre ellas."""
+    """Rules between two consecutive words with no pause between them."""
     k, first = _first_phone(cur)
     last = prev[-1] if prev else ""
     if ES_CROSS_NASAL and last == "n":
@@ -204,7 +208,7 @@ def _es_pair(prev: str, cur: str) -> tuple[str, str]:
             prev = prev[:-1] + "m"
         elif first == "ɡ":
             prev = prev[:-1] + "ŋ"
-    # También ð tras l, como hace el conversor dentro de la palabra (APPROX_AFTER_L).
+    # Also ð after l, as inside words.
     if ES_CROSS_APPROX and first in ES_APPROX and last and last not in ES_NASALS:
         cur = cur[:k] + ES_APPROX[first] + cur[k + 1:]
     return prev, cur
@@ -240,12 +244,12 @@ def assemble(
     dialect: str | None = None,
     fmt: str = "kokoro",
 ) -> str:
-    """Une la frase. `prons`: pronunciación de cada palabra de `tokens`, en orden, en `fmt`."""
+    """Joins the sentence. `prons`: pronunciation of each word in `tokens`, in order, in `fmt`."""
     dialect = dialect or DEFAULT_DIALECT[lang]
     prons = list(prons)
     words = words_of(tokens)
     if len(words) != len(prons):
-        raise ValueError("hace falta una pronunciación por palabra")
+        raise ValueError("one pronunciation per word is required")
     col = 1 if fmt == "kokoro" else 0
     if OVERRIDES:
         prons = [(override(lang, dialect, w) or (p, p))[col] for w, p in zip(words, prons)]
@@ -253,7 +257,7 @@ def assemble(
         if lang == "en":
             prons = [_en_heteronym(i, words, p, fmt) for i, p in enumerate(prons)]
         return _join(tokens, prons)
-    # Índice de palabra → ¿hay pausa (puntuación o inicio) antes de ella?
+    # Word index → is there a pause (punctuation or start) before it?
     pause_before = []
     seen_punct = True
     for t in tokens:

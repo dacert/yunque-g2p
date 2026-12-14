@@ -1,7 +1,10 @@
-"""Inferencia ONNX con un modelo diminuto de pesos aleatorios (tests/fixtures/tiny).
+# Copyright 2026 dacert
+# SPDX-License-Identifier: Apache-2.0
 
-`expected.json` guarda lo que da la implementación de referencia en PyTorch para esas palabras:
-el paquete tiene que reproducirlo exactamente.
+"""ONNX inference with a tiny model with random weights (tests/fixtures/tiny).
+
+`expected.json` holds the output of the reference implementation for those words: the package
+must reproduce it exactly.
 """
 
 import json
