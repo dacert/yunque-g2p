@@ -1,0 +1,72 @@
+{
+ "words": {
+  "es-ES": [
+   "casa",
+   "carro",
+   "ciudad",
+   "jazz",
+   "zapato",
+   "pingüino"
+  ],
+  "es-419": [
+   "casa",
+   "ciudad",
+   "llave",
+   "ñu"
+  ],
+  "en-US": [
+   "the",
+   "record",
+   "water",
+   "thought",
+   "x",
+   "pneumonia"
+  ]
+ },
+ "expected": {
+  "es-ES|ipa": [
+   "nlxxfxfflxflxflfxfxfflflflflltfflfltflflfxfflfltflfltfl",
+   "nwlxfxxfllxfllllllxfltflxlxllxflxfllxxflfxfxfxflxxfllxf",
+   "nwlllllxxxxxxflfllflflflllllllaflfllwlwllalflaflllfflll",
+   "nnxxfxfxtxnxxftwtwwtxtftxxftxxfttxxftxwtfttxxnttwwwttxf",
+   "nnxxfxwflxflxttftxwwwtwswtfltxwssfltfltxfttftxxxwswttxf",
+   "nwlllllflllllwwwwwwwwwtttlltlltttflttltltatwwwwwwwwwlll"
+  ],
+  "es-ES|kokoro": [
+   "nllllllðlðllllllllllllllllllllllllllððfllðððððlððððfllf",
+   "nwlllllxxðxðxflxflflxflflllllllflfllflwlllllllllllfflll",
+   "nwllllllllllllllllllllllllllllafllllllwllalaaaflllaflaf",
+   "nWWWWðWWððWWWWWððWWðððWWWWðððWððWWWWWðWWWWWððWWWWWWWWðð",
+   "nnWlWflðlWllðllffwflfllfllllllfflllltWfllflflfltllfllll",
+   "nwWlWWwðWwðððWWðWWððððWWWWðWðWðWWðWWWWWWðWWWðWWWWWWðWWð"
+  ],
+  "es-419|ipa": [
+   "nxxxfxxflxxfxxxftxxxftfxflxxxfxfxflxfltfltxflxxxxxfxxxf",
+   "nwllllllllllllllllaaaflaaaaaaaaaaaataataaaaaaaaaaaaaaaa",
+   "nnxxfxxflxxxflxflxxxxflxflxflxfxxflxflwxfxxflxflxxfxxxf",
+   "nnxxxxxxxxxxxxxxfwxxxxxnxfxxxfxfxfxfxxfxfxxfxxxxxxfxxxf"
+  ],
+  "es-419|kokoro": [
+   "nnWWWðWWWWðððWWððWððððWWWWWWWWððWWWWWððWðWWWððWWWWðWWðð",
+   "nwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "nnxxððððxððððfxðfwðððfxðflðflxðfxððfxðflfðððððfxððððððð",
+   "nwllWlWxWWðððWWWðWWWWðWWWWWWWWðWWWWWWWWWWWWWWWWWWWððWWð"
+  ],
+  "en-US|ipa": [
+   "nnððððððððððððððððððððððððððððððððððððððððððððððððððððð",
+   "nwlllllllllllllllllllllllllllllfllllwlwllɹlðlɹllðlfflll",
+   "nnðwððwððððððwðððwðððtðððtðððððððððtðððtððððððððððððððð",
+   "nwllllllllllllllllllflllllllllfllllfllwlfllfllllllffllf",
+   "ntððððððððððððððððððððððððððððððððððððððððððððððððððððð",
+   "nwðwððwðtððððwwðtwtððtðððtðtðwðððððtððwðððððððððððððððð"
+  ],
+  "en-US|kokoro": [
+   "WWWWWWWðWððWWWWWWWWðððWWWWðWWWððWWWWWWWWðWWðWðWWððWWWðð",
+   "nwllllllllllllllllllllllllllllllllllwlwllɹlWlɹlllllflll",
+   "nwWWWWWðWWðWWWWðWWðWðWWðWWWWWWWWWWWWWðWWWWWWWðWWWðWðWWð",
+   "nwlllllWwllllwwllllllflllllfllWflllfwlwlfllWllllllffllf",
+   "WWWWWWWðWWðððWWWWWððððWWWWWWWWððWWWWWWWWWWWWWðWWWWWWWðð",
+   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ]
+ }
+}

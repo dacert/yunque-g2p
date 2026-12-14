@@ -1,0 +1,26 @@
+yunque-g2p: grafema a fonema para español e inglés, con salida IPA y notación Kokoro-82M
+Código y modelo: Apache License 2.0 (ver LICENSE).
+
+El modelo se entrenó con datos que incluyen o derivan de los siguientes materiales de terceros.
+Los textos de sus licencias están en licenses/.
+
+The CMU Pronouncing Dictionary
+  Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+  Licencia: BSD-2-Clause (licenses/CMUdict-BSD-2-Clause.txt, que reproduce el aviso de
+  copyright, las condiciones y la renuncia de garantías originales).
+  https://github.com/cmusphinx/cmudict
+  Uso: pronunciaciones del inglés para entrenar el modelo, convertidas a IPA canónico y a
+  notación Kokoro. También deriva de CMUdict la tabla de heterónimos
+  src/yunque_g2p/data/en_heteronyms.tsv.
+
+Santiago Spanish Lexicon, John Morgan (OpenSLR SLR34)
+  Licencia: Apache-2.0. https://openslr.org/34/
+  Uso: solo la lista de palabras del español. Sus pronunciaciones las generan reglas propias.
+
+Mozilla Common Voice, frases en español
+  CC0 1.0 (licenses/CC0-1.0.txt). https://github.com/common-voice/common-voice
+  Uso: frecuencias de palabras para la lista del español.
+
+Referencias de la notación de destino (documentación, no se incluye su código ni sus datos):
+  Kokoro-82M (Apache-2.0), https://huggingface.co/hexgrad/Kokoro-82M
+  misaki (Apache-2.0), https://github.com/hexgrad/misaki

@@ -1,0 +1,19 @@
+{
+ "format_version": 1,
+ "dialects": [
+  "es-ES",
+  "es-419",
+  "en-US"
+ ],
+ "formats": [
+  "ipa",
+  "kokoro"
+ ],
+ "max_src": 40,
+ "max_tgt": 56,
+ "cache": {
+  "layers": 1,
+  "heads": 2,
+  "head_dim": 8
+ }
+}
