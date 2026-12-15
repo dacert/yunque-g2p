@@ -21,6 +21,21 @@ needed. The weights are on Hugging Face:
 pip install git+https://github.com/dacert/yunque-g2p
 ```
 
+That installs the latest code on `main`. To pin release v0.1 instead:
+
+```bash
+pip install git+https://github.com/dacert/yunque-g2p@v0.1
+```
+
+The model on Hugging Face carries the same tag, so a pinned setup also loads that version of the
+weights:
+
+```python
+from yunque_g2p import G2P
+
+g2p = G2P.from_pretrained("dacert/yunque-g2p", revision="v0.1")
+```
+
 ## Usage
 
 ```python
