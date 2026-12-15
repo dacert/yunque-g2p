@@ -12,6 +12,9 @@ The model (about 17 M parameters) runs on CPU with ONNX Runtime; neither PyTorch
 needed. The weights are on Hugging Face:
 [dacert/yunque-g2p](https://huggingface.co/dacert/yunque-g2p).
 
+**Try it in your browser:** [yunque G2P demo](https://huggingface.co/spaces/dacert/yunque-g2p-demo)
+(the model runs locally in the page, nothing to install).
+
 ## Installation
 
 ```bash
